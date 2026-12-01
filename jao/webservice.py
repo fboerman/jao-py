@@ -151,7 +151,7 @@ class JaoAPIClient:
             data.append(m_data)
             m += relativedelta(months=1)
         df = pd.DataFrame(data)
-        df = df['resoldCapacity'].fillna(0)
+        df['resoldCapacity'] = df['resoldCapacity'].astype(float).fillna(0)
         df['nonAllocatedCapacity'] = df['offeredCapacity'] - df['allocatedCapacity']
 
         return df
