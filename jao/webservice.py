@@ -69,6 +69,9 @@ class JaoAPIClient:
                 'shadow': int(shadow_auctions_only)
             })
 
+        # improves error feedback a lot
+        if r.status_code >= 400 and not r.reason:
+            r.reason = r.text
         r.raise_for_status()
 
         data = r.json()
