@@ -14,7 +14,7 @@ from time import sleep
 
 __title__ = "jao-py"
 __author__ = "Frank Boerman-Lima"
-__version__ = "0.8.8"
+__version__ = "0.8.9"
 __license__ = "MIT"
 
 # since september 2026 some endpoints are forced to have a pagination setup. to prevent making invalid queries this is hardcoded config in this package
@@ -107,7 +107,7 @@ class JaoPublicationToolClientBase:
         if len(filter) != 0:
             filter_json = json.dumps(filter)
         else:
-            filter_json = json.dumps({})
+            filter_json = json.dumps({}) if self.NORDIC else None # for nordic api always send filter
 
         # if os.getenv('JAO_EXPERIMENTAL_NO_PAGINATION', '0') == '1' and url != 'fbDomainShadowPrice':
         #     params = {
@@ -130,7 +130,7 @@ class JaoPublicationToolClientBase:
                 "Skip": 0,
                 "Take": 1,
             }
-        if filter_json or self.NORDIC:  # for nordic api always send filter
+        if filter_json:
             params['Filter'] = filter_json
 
         r = self.s.get(
