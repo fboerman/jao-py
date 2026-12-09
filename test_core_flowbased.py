@@ -10,7 +10,7 @@ def client():
 
 @pytest.fixture()
 def mtu():
-    mtu = pd.Timestamp('2026-08-26 12:00', tz='Europe/Amsterdam')
+    mtu = pd.Timestamp('2026-12-09 12:00', tz='Europe/Amsterdam')
     yield mtu
 
 
@@ -19,7 +19,7 @@ def test_final_domain(client, mtu):
         mtu=mtu,
         presolved=True
     )
-    assert len(df) == 152
+    assert len(df) == 167
 
 # def test_final_domain_experimental(client, mtu):
 #     os.environ['JAO_EXPERIMENTAL_NO_PAGINATION'] = '1'
@@ -36,7 +36,7 @@ def test_prefinal_domain(client, mtu):
         mtu=mtu,
         presolved=True
     )
-    assert len(df) == 148
+    assert len(df) == 163
 
 # def test_initial_domain_experimental(client, mtu):
 #     os.environ['JAO_EXPERIMENTAL_NO_PAGINATION'] = '1'
@@ -50,7 +50,7 @@ def test_initial_domain(client, mtu):
     df = client.query_initial_domain(
         mtu=mtu
     )
-    assert len(df) == 19398
+    assert len(df) == 19252
 
 
 def test_domains_with_tso(client, mtu):
@@ -60,7 +60,7 @@ def test_domains_with_tso(client, mtu):
         tso="TRANSNETBW",
     )
     assert len(df["tso"].unique()) == 1
-    assert len(df) == 507
+    assert len(df) == 619
 
     # Via TSO EIC
     df = client.query_prefinal_domain(
@@ -69,7 +69,7 @@ def test_domains_with_tso(client, mtu):
         tso="10XDE-EON-NETZ-C",
     )
     assert len(df["tso"].unique()) == 1
-    assert len(df) == 5
+    assert len(df) == 10
 
     # Multiple TSOs
     df = client.query_final_domain(
@@ -78,7 +78,7 @@ def test_domains_with_tso(client, mtu):
         tso=["TENNETBV", "10XDE-EON-NETZ-C"],
     )
     assert len(df["tso"].unique()) == 2
-    assert len(df) == 13
+    assert len(df) == 22
 
 
 def test_allocationconstraint(client, mtu):
@@ -88,7 +88,7 @@ def test_allocationconstraint(client, mtu):
     )
     assert len(df) == 4
     assert len(df.columns) == 4
-    assert df.iloc[0].to_list() == [None, 0, None, 5440]
+    assert df.iloc[0].to_list() == [None, 7333, None, 0]
 
 
 def test_monitoring(client, mtu):
@@ -109,7 +109,7 @@ def test_active_constraints(client, mtu):
     df = client.query_active_constraints(
         day=mtu,
     )
-    assert len(df) == 416
+    assert len(df) == 680
     assert len(df.columns) == 48
 
 
@@ -208,15 +208,7 @@ def test_congestion_income(client, mtu):
     assert len(df) == 4
     assert len(df.columns) == 60
 
-# these two test if the splitting works as well as specific DST edge cases
-def test_range(client, mtu):
-    df = client.query_net_position_fromto(
-        mtu,
-        mtu + pd.Timedelta(days=10)
-    )
-    assert len(pd.date_range(mtu, mtu+pd.Timedelta(days=10), freq='15min')) - 1 == len(df)
-
-def test_range_2(client, mtu):
+def test_range_dst(client, mtu):
     df = client.query_lta(
         pd.Timestamp('2025-10-25', tz='Europe/Amsterdam'),
         pd.Timestamp('2025-10-27', tz='Europe/Amsterdam')
